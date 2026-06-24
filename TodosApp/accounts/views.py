@@ -1,3 +1,5 @@
+from tokenize import TokenError
+
 from django.contrib.auth import get_user_model, authenticate
 from django.shortcuts import render
 from drf_spectacular.utils import extend_schema
@@ -8,7 +10,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from TodosApp.accounts.serializers import UserSerializer, LoginRequestSerializer, LoginResponseSerializer
+from TodosApp.accounts.serializers import UserSerializer, LoginRequestSerializer, LoginResponseSerializer, \
+    LogoutRequestSerializer, LogoutResponseSerializer
 
 # Create your views here.
 UserModel = get_user_model()
@@ -50,3 +53,29 @@ class LoginView(APIView):
             'access': str(refresh.access_token),
             'message': "Login successful"
         }, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=['auth'],
+    summary="Logout endpoint",
+    description="Blacklist the refresh token",
+    request=LogoutRequestSerializer,
+    responses={
+        200:LogoutResponseSerializer,
+        401: "Invalid or expired token",
+    }
+)
+class LogoutView(APIView):
+    def post(self, request, *args, **kwargs):
+        try:
+            refresh_token = request.data.get('refresh')
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            return Response({
+                'message': "Logout successful",
+            }, status=status.HTTP_200_OK)
+        except TokenError:
+            return Response({
+                'error': "Invalid or expired token"
+            }, status=status.HTTP_400_BAD_REQUEST)
