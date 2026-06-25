@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'TodosApp.accounts.apps.AccountsConfig',
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
+    'TodosApp.todos.apps.TodosConfig'
 ]
 
 REST_FRAMEWORK = {
