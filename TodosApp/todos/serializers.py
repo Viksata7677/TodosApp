@@ -15,3 +15,12 @@ class TodoSerializer(serializers.ModelSerializer):
         model = Todo
         fields = '__all__'
         read_only_fields = ['id']
+
+
+class TodoReadSerializer(serializers.ModelSerializer):
+    category = CategorySerializer(read_only=True)
+
+    class Meta:
+        model = Todo
+        fields = "__all__"
+        read_only_fields = ['id', 'category']
